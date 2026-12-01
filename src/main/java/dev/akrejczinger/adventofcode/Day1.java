@@ -8,15 +8,11 @@ import java.security.Key;
 import java.util.*;
 
 public class Day1 {
-    static final String inputPath = "./data/day1.txt";
+    static final Path INPUT_PATH = Path.of("./data/day1.txt");
+    private record IdCount(int id, long count) {};
 
     public static void main(String[] args) {
-        List<String> lines = readLines(Path.of(inputPath));
-
-        System.out.println("First 3 lines:");
-        for (int i = 0; i < 3; i++) {
-            System.out.println(lines.get(i));
-        }
+        List<String> lines = readLines(INPUT_PATH);
 
         int[] result = threeMostCommon(lines);
         System.out.println("Three most common ids: " + Arrays.toString(result));
