@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-public class Main {
+public class Day1 {
     static final String inputPath = "./data/day1.txt";
 
     public static void main(String[] args) {
