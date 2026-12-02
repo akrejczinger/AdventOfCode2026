@@ -1,8 +1,7 @@
 package dev.akrejczinger.adventofcode;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
+import dev.akrejczinger.adventofcode.util.Util;
+
 import java.nio.file.Path;
 import java.util.*;
 
@@ -11,7 +10,7 @@ public class Day1 {
     private record IdCount(int id, int count) {}
 
     public static void main(String[] args) {
-        List<String> lines = readLines(INPUT_PATH);
+        List<String> lines = Util.readLines(INPUT_PATH);
         List<IdCount> sorted = sortedCountIds(lines);
 
         List<IdCount> mostCommon = new ArrayList<>();
@@ -51,13 +50,5 @@ public class Day1 {
 
         keyValuePairs.sort((a, b) -> Integer.compare(b.count(), a.count()));
         return keyValuePairs;
-    }
-
-    private static List<String> readLines(Path path) {
-        try {
-            return Files.readAllLines(path);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to read " + path, e);
-        }
     }
 }
