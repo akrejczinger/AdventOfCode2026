@@ -1,11 +1,23 @@
 package dev.akrejczinger.adventofcode;
 
+import dev.akrejczinger.adventofcode.util.Util;
+
+import java.nio.file.Path;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Day4 {
-    final String CHARS = "roygbv";
+//    final String CHARS = "roygbv";
+    static final Path INPUT_PATH = Path.of("./data/day3.txt");
 
     public static void main(String[] args) {
+//        List<String> lines = Util.readLines(INPUT_PATH);
+//        int result = lines.stream()
+//            .map(Day4::findShiftedMatchLength)
+//            .reduce(0, Integer::sum);
+//        System.out.println(result);
+
+        // Testing
         List<String> inputs = List.of(
             "rgbrgbrgbr",
             "?rv",
@@ -14,7 +26,6 @@ public class Day4 {
             "??b?????",
             "???"
         );
-
         for (String pattern : inputs) {
             System.out.println("-------------------");
             System.out.println(pattern);
@@ -34,7 +45,6 @@ public class Day4 {
         for (int i = firstWildcardsStripped.length(); i < shiftPattern.length; i++) {
             shiftPattern[i] = '?';
         }
-        System.out.println("Shifted pattern " + Arrays.toString(shiftPattern));
 
         return findMatchLength(shiftPattern);
     }
