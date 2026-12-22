@@ -16,6 +16,10 @@ public class Day4 {
             .reduce(0, Integer::sum);
         System.out.println(result);
 
+        String joinedLine = String.join("", lines);
+        int result2 = findShiftedMatchLength(joinedLine);
+        System.out.println("Day2 result: " + result2);
+
 //        // Testing
 //        List<String> inputs = List.of(
 //            "rgbrgbrgbr",
