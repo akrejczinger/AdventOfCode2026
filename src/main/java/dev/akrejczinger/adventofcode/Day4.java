@@ -1,90 +1,69 @@
 package dev.akrejczinger.adventofcode;
 
+import java.util.*;
+
 public class Day4 {
     final String CHARS = "roygbv";
 
-    // Test inputs:
-    //    rgbrgbrgbr
-    //    ?rv
-    //    o??v???y
-    //    ??bg?v??
-    //    ??b?????
-    //    ???
-
     public static void main(String[] args) {
-        System.out.println("Test");
+        List<String> inputs = List.of(
+            "rgbrgbrgbr",
+            "?rv",
+            "o??v???y", // match: o*yv*
+            "??bg?v??",
+            "??b?????",
+            "???"
+        );
+
+        for (String pattern : inputs) {
+            System.out.println("-------------------");
+            System.out.println(pattern);
+            int length = findShiftedMatchLength(pattern);
+            System.out.println("Found length: " + length);
+        }
     }
 
-    private static String getShortestMatch(String pattern) {
-        // For exact chars: need to match the pattern with the chars
-        // questionmarks: any char is accepted
-        // Overlay the pattern sub-strings with eachother? Detect repeating runs?
-        // Exact chars in the string will be **guaranteed** runs within the final pattern
-        // Except:
-        // * repeated chars may be handled by the repeat mechanism itself
-        // * Chars may be shifted between end/beginning of the pattern
+    private static int findShiftedMatchLength(String pattern) {
+        // Shift all questionmarks to the end
+        // Remove wildcards from the beginning
+        String firstWildcardsStripped = pattern.replaceFirst("^\\?+", "");
+        int shift = pattern.length() - firstWildcardsStripped.length();
 
-        // Test input: rgbrgbrgbr
-        // Longest run found from start: "rgb"
-        // Try repeat-matching the pattern: it works
+        // Last few items should be filled with nulls - replace with questionmakrs
+        char[] shiftPattern = Arrays.copyOf(firstWildcardsStripped.toCharArray(), pattern.length());
+        for (int i = firstWildcardsStripped.length(); i < shiftPattern.length; i++) {
+            shiftPattern[i] = '?';
+        }
+        System.out.println("Shifted pattern " + Arrays.toString(shiftPattern));
 
-        // Test input: ?rv
-        // QUestion marks jumped over, longest run: "rv"
-        // Last char can be shifted to beginning: "vr"
+        return findMatchLength(shiftPattern);
+    }
 
-        // Test input: o??v???y
-        // pattern has to be at least length 3 because 3 unique exact chars exist
-        // What lengths are possible?
-        // pattern length 3 would make "o" land over "v"
-        // pattern length 4 would make "v" land over "y"
-        // So pattern length at least 5
-        // Let's try overlaying the pattern with itself with 5-shift Merging it:
-        // idx 12345
-        // pat o??v?
-        // pat ??y
-        // res o?yv?
-        // Final res can be filled with any char, e.g. oyyvv
+    private static int findMatchLength(String pattern) {
+        return findMatchLength(pattern.toCharArray());
+    }
 
-        // Test input: ??bg?v??
-        // Pattern length at least 3 (unique chars)
-        // Overlay with 3-shift:
-        // 123
-        // ??b
-        // g?v
-        // ??
-        // Currently "b" and "v" are clashing
-        // Question marks at the ends can be shifted freely (if needed)
-        // 123
-        // ?bg
-        // ?v?
-        // ???
-        // Now b and v clashing, shift once more
-        // 123
-        // bg?
-        // v??
-        // ???
-        // b and v still clash -> pattern 3 not possible?
-        // Let's try pattern length 4
-        // 1234
-        // ??bg
-        // ?v??
-        // ----
-        // ?vbg, whith ? replaced by any char
+    private static int findMatchLength(char[] pattern) {
+        for (int matchLength = 1; matchLength < pattern.length; matchLength++) {
+            if (matchPossible(pattern, matchLength)) {
+                return matchLength;
+            }
+        }
+        return pattern.length;
+    }
 
-        // Test input: ??b?????
-        // Only one unique char -> single "b" can fill this
-        // Test input: ??? -> no unique char, any single letter works
-
-        // TODO test input with many exact chars?
-        // Naive idea: matching string will have at least "boyoy" length. But in some cases there will be repeats.
-        // ?b?boyoy
-        // oy?b?
-        // boy
-
-        // smart way to detect whether letters will overlap with a given pattern length?
-        // ?o?????r
-        // (indexOf(r) - indexOf(o)) % patternLength == 0
-
-        return "";
+    private static boolean matchPossible(char[] pattern, int matchLength) {
+        for (int i = 0; i < pattern.length; i++) {
+            if (pattern[i] == '?') {
+                continue; // no need to check matches
+            }
+            // check that repeated letters either overlap with '?' or itself only
+            for (int j = i; j < pattern.length; j += matchLength) {
+                if (pattern[j] != '?' && pattern[i] != pattern[j]) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
