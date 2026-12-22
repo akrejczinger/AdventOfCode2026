@@ -40,3 +40,5 @@ build/
 
 ### IDE config ###
 .idea
+
+.aoc-session
