@@ -7,31 +7,30 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class Day4 {
-//    final String CHARS = "roygbv";
-    static final Path INPUT_PATH = Path.of("./data/day3.txt");
+    static final Path INPUT_PATH = Path.of("./data/day4.txt");
 
     public static void main(String[] args) {
-//        List<String> lines = Util.readLines(INPUT_PATH);
-//        int result = lines.stream()
-//            .map(Day4::findShiftedMatchLength)
-//            .reduce(0, Integer::sum);
-//        System.out.println(result);
+        List<String> lines = Util.readLines(INPUT_PATH);
+        int result = lines.stream()
+            .map(Day4::findShiftedMatchLength)
+            .reduce(0, Integer::sum);
+        System.out.println(result);
 
-        // Testing
-        List<String> inputs = List.of(
-            "rgbrgbrgbr",
-            "?rv",
-            "o??v???y", // match: o*yv*
-            "??bg?v??",
-            "??b?????",
-            "???"
-        );
-        for (String pattern : inputs) {
-            System.out.println("-------------------");
-            System.out.println(pattern);
-            int length = findShiftedMatchLength(pattern);
-            System.out.println("Found length: " + length);
-        }
+//        // Testing
+//        List<String> inputs = List.of(
+//            "rgbrgbrgbr",
+//            "?rv",
+//            "o??v???y", // match: o*yv*
+//            "??bg?v??",
+//            "??b?????",
+//            "???"
+//        );
+//        for (String pattern : inputs) {
+//            System.out.println("-------------------");
+//            System.out.println(pattern);
+//            int length = findShiftedMatchLength(pattern);
+//            System.out.println("Found length: " + length);
+//        }
     }
 
     private static int findShiftedMatchLength(String pattern) {
