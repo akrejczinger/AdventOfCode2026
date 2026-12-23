@@ -2,7 +2,6 @@ package dev.akrejczinger.adventofcode.util;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.*;
 
 public class FancyMicrowave {
     private List<Integer> currentDisplay;
@@ -23,11 +22,11 @@ public class FancyMicrowave {
         return result;
     }
 
-    private void setFromString(String input) {
+    public void setFromString(String input) {
         setFromInteger(Integer.parseInt(input));
     }
 
-    private void setFromInteger(int number) {
+    public void setFromInteger(int number) {
         // Split the digits and store in currentDisplay
         List<Integer> result = Integer.toString(number)
             .chars()
@@ -41,14 +40,17 @@ public class FancyMicrowave {
         // button [A]
         if (currentDisplay.equals(List.of(0))) {
             currentDisplay = new ArrayList<>(List.of(number));
-        } else {
+        } else if (currentDisplay.size() < 4) {
             currentDisplay.add(number);
         }
     }
 
     public void multiply(int number) {
         // button [*A]
-        this.setFromInteger(this.toInteger() * number);
+        int result = this.toInteger() * number;
+        if (result < 10000) {
+            this.setFromInteger(result);
+        }
     }
 
     public void divide(int number) {
@@ -67,7 +69,10 @@ public class FancyMicrowave {
     public void oct() {
         // button [oct]
         String numStr = Integer.toOctalString(this.toInteger());
-        this.setFromString(numStr);
+        int result = Integer.parseInt(numStr);
+        if (result < 10000) {
+            this.setFromInteger(result);
+        }
     }
 
     public void backspace() {
@@ -78,18 +83,20 @@ public class FancyMicrowave {
         }
     }
 
-    private int getoperationInt(String operation) {
+    private int getOperationInt(String operation) {
         return Integer.parseInt(operation, 1, operation.length(), 10);
     }
 
-    public void doOperation(String operation) {
+    public void pressButton(String buttonText) {
+        // Strip the surrounding brackets: "[*5]" -> "*5"
+        String operation = buttonText.substring(1, buttonText.length() - 1);
         if (operation.startsWith("*")) {
 //            System.out.println(operation + " - mult");
-            int number = getoperationInt(operation);
+            int number = getOperationInt(operation);
             multiply(number);
         } else if (operation.startsWith("/")) {
 //            System.out.println(operation + " - div");
-            int number = getoperationInt(operation);
+            int number = getOperationInt(operation);
             divide(number);
         } else if (operation.equals("oct")) {
 //            System.out.println(operation + " - oct");
@@ -115,26 +122,17 @@ public class FancyMicrowave {
     }
 
     public void doOperations(List<String> operations) {
-        doOperations(String.join(" ", operations));
+        for (String operation : operations) {
+            pressButton(operation);
+        }
     }
 
     public void doOperations(String operations) {
-        List<String> ops = splitOperations(operations);
-        for (String operation : ops) {
-            doOperation(operation);
-        }
+        doOperations(splitOperations(operations));
     }
 
     public static List<String> splitOperations(String operations) {
-        // Matches any non-whitespace in [squarebrackets]
-        Pattern p = Pattern.compile("\\[(\\S+)\\]");
-        Matcher m = p.matcher(operations);
-
-        List<String> result = new ArrayList<>();
-        while (m.find()) {
-            result.add(m.group(1));
-        }
-        return result;
+        return List.of(operations.split(" "));
     }
 
     @Override
