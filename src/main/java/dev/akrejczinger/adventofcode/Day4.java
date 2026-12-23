@@ -4,23 +4,12 @@ import dev.akrejczinger.adventofcode.util.Util;
 
 import java.nio.file.Path;
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Day4 {
     static final Path INPUT_PATH = Path.of("./data/day4.txt");
 
     public static void main(String[] args) {
-        List<String> lines = Util.readLines(INPUT_PATH);
-        int result = lines.stream()
-            .map(Day4::findShiftedMatchLength)
-            .reduce(0, Integer::sum);
-        System.out.println(result);
-
-        String joinedLine = String.join("", lines);
-        int result2 = findShiftedMatchLength(joinedLine);
-        System.out.println("Day2 result: " + result2);
-
-//        // Testing
+//        // Testing short inputs
 //        List<String> inputs = List.of(
 //            "rgbrgbrgbr",
 //            "?rv",
@@ -35,6 +24,17 @@ public class Day4 {
 //            int length = findShiftedMatchLength(pattern);
 //            System.out.println("Found length: " + length);
 //        }
+
+        List<String> lines = Util.readLines(INPUT_PATH);
+        int result = lines.stream()
+            .map(Day4::findShiftedMatchLength)
+            .reduce(0, Integer::sum);
+        System.out.println(result);
+
+        // Part2
+        String joinedLine = String.join("", lines);
+        int result2 = findShiftedMatchLength(joinedLine);
+        System.out.println("Part2 result: " + result2);
     }
 
     private static int findShiftedMatchLength(String pattern) {
