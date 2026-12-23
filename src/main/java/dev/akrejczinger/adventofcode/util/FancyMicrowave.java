@@ -71,7 +71,11 @@ public class FancyMicrowave {
     }
 
     public void backspace() {
-        this.currentDisplay.removeLast();
+        if (this.currentDisplay.size() > 1) {
+            this.currentDisplay.removeLast();
+        } else {
+            this.currentDisplay = new ArrayList<>(List.of(0));
+        }
     }
 
     private int getoperationInt(String operation) {
@@ -80,30 +84,38 @@ public class FancyMicrowave {
 
     public void doOperation(String operation) {
         if (operation.startsWith("*")) {
-            System.out.println(operation + " - mult");
+//            System.out.println(operation + " - mult");
             int number = getoperationInt(operation);
             multiply(number);
         } else if (operation.startsWith("/")) {
-            System.out.println(operation + " - div");
+//            System.out.println(operation + " - div");
             int number = getoperationInt(operation);
             divide(number);
         } else if (operation.equals("oct")) {
-            System.out.println(operation + " - oct");
+//            System.out.println(operation + " - oct");
             oct();
         } else if (operation.equals("bksp")) {
-            System.out.println(operation + " - bksp");
+//            System.out.println(operation + " - bksp");
             backspace();
         } else if (operation.contains("->")) {
-            System.out.println(operation + " - replace");
+//            System.out.println(operation + " - replace");
             String[] operands = operation.split("->");
             int from = Integer.parseInt(operands[0]);
             int to = Integer.parseInt(operands[1]);
             replace(from, to);
         } else {
-            System.out.println(operation + " - add digit");
+//            System.out.println(operation + " - add digit");
             // single integer
             appendNumber(Integer.parseInt(operation));
         }
+    }
+
+    public void reset() {
+        this.currentDisplay = new ArrayList<>(List.of(0));
+    }
+
+    public void doOperations(List<String> operations) {
+        doOperations(String.join(" ", operations));
     }
 
     public void doOperations(String operations) {
