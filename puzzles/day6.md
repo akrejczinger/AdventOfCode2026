@@ -37,3 +37,16 @@ Visually, the above example unfolds into the following shape:
 To begin, the Elves would like to know the ID of the light which is *exactly in the middle of the grid*. In the above example, the ID of the light in the middle of the grid is `6`.
 
 Analyze the wire connections described in the instruction manual. *What is the ID of the light which is exactly in the middle of the grid?*
+
+I prepared another test input too, day6_5by5.txt
+```
+  05--12--07--06--24
+  |   |   |   |   |
+  22--03--09--02--01
+  |   |   |   |   |
+  20--19--10--15--13
+  |   |   |   |   |
+  16--14--18--08--25
+  |   |   |   |   |
+  21--23--17--11--04
+```

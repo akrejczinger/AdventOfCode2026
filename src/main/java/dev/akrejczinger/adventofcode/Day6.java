@@ -7,8 +7,9 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class Day6 {
-    static final Path INPUT_PATH = Path.of("./data/day6_small.txt");
-//    static final Path INPUT_PATH = Path.of("./data/day6.txt");
+//    static final Path INPUT_PATH = Path.of("./data/day6_small.txt");
+//    static final Path INPUT_PATH = Path.of("./data/day6_5by5.txt");
+    static final Path INPUT_PATH = Path.of("./data/day6.txt");
 
     public static void main(String[] args) {
         List<String> lines = Util.readLines(INPUT_PATH);
@@ -22,10 +23,58 @@ public class Day6 {
 
         List<List<Integer>> edgesWalked = findEdgeLines(map, corners, edges);
         System.out.println(edgesWalked);
+
+        List<Integer> midPoints = getEdgeMidpoints(edgesWalked);
+        System.out.println("Midpoints: " + midPoints);
+
+        int gridSize = edgesWalked.getFirst().size();
+        int result = getGridMidpoint(map, midPoints, gridSize);
+        System.out.println("Result: " + result);
     }
 
     public static boolean isInListOfLists(List<List<Integer>> multiList, int item) {
         return multiList.stream().anyMatch(inner -> inner.contains(item));
+    }
+
+    public static int getGridMidpoint(MultiMap map, List<Integer> midPoints, int gridSize) {
+        // Get all points which are size / 2 away from the edge midpoints
+        // do this from all edge midpoints, they will only intersect in the grid middle
+        int jumpsNeeded = gridSize / 2;
+        Set<Integer> candidates = new HashSet<>(map.hashmap().keySet());
+        for (Integer midPoint : midPoints) {
+            Set<Integer> fromPoint = getNumberOfJumpsAway(map, midPoint, jumpsNeeded);
+            candidates.retainAll(fromPoint);
+        }
+        assert candidates.size() == 1;
+        return candidates.stream().findFirst().orElse(-1);
+    }
+
+    private static Set<Integer> getNumberOfJumpsAway(MultiMap map, int startNode, int jumps) {
+        // Get a set of nodes N jumps away from a certain node
+        Set<Integer> visited = new HashSet<>(List.of(startNode));
+        Set<Integer> toExplore = new HashSet<>(List.of(startNode));
+        for (int i = 0; i < jumps; i++) {
+            // get next nodes from current set
+            Set<Integer> checkNext = new HashSet<>();
+            for (Integer node : toExplore) {
+                visited.add(node);
+                Set<Integer> options = new HashSet<>(map.get(node));
+                checkNext.addAll(options);
+                checkNext.removeAll(visited);
+            }
+            toExplore = checkNext;
+        }
+        return toExplore;
+    }
+
+    public static List<Integer> getEdgeMidpoints(List<List<Integer>> edges) {
+        int size = edges.get(0).size();
+        int midpointIdx = size / 2;
+        List<Integer> result = new ArrayList<>();
+        for (List<Integer> edge : edges) {
+            result.add(edge.get(midpointIdx));
+        }
+        return result;
     }
 
     public static List<Integer> walkEdge(
@@ -33,39 +82,19 @@ public class Day6 {
             int startCorner, int startEdge) {
         // Walk on an edge, only via edge nodes, until a corner is reached
         // startEdge is only used to identify which edge to pick from the corner
-        int current = startCorner;
-        int next;
-        boolean isCornerReached = false;
         List<Integer> result = new ArrayList<>();
-        while (!isCornerReached) {
+        result.add(startCorner);
+        int current = startEdge;
+        while (!corners.contains(current)) {
             result.add(current);
-            if (current == startCorner) {
-                next = startEdge;
-            } else {
-                List<Integer> options = map.get(current);
-                List<Integer> maybeCorner = options.stream()
-                    .filter(node -> !result.contains(node))
-                    .filter(corners::contains).toList();
-                List<Integer> maybeEdge = options.stream()
-                    .filter(node -> !result.contains(node))
-                    .filter(edges::contains)
-                    .toList();
-                if (maybeCorner.size() == 1) {
-                    next = maybeCorner.getFirst();
-                    result.add(next);
-                    isCornerReached = true;
-                } else if (maybeEdge.size() == 1) {
-                    next = maybeEdge.getFirst();
-                } else {
-                    // should be impossible
-                    System.out.println("ERROR: unexpected state, corners: " + maybeCorner + " edges: " + maybeEdge);
-                    return List.of();
-                }
-            }
-            current = next;
-            // if we are at startCorner: startEdge is next
-            // otherwise: there should be a single connected edge node
+            // there should be a single unvisited edge or corner node connected
+            current = map.get(current).stream()
+                .filter(node -> !result.contains(node))
+                .filter(node -> edges.contains(node) || corners.contains(node))
+                .findFirst()
+                .orElseThrow();
         }
+        result.add(current);
         return result;
     }
 
