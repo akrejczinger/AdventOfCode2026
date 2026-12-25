@@ -1,7 +1,6 @@
 package dev.akrejczinger.adventofcode;
 
-import dev.akrejczinger.adventofcode.util.MultiMap;
-import dev.akrejczinger.adventofcode.util.Util;
+import dev.akrejczinger.adventofcode.util.*;
 
 import java.nio.file.Path;
 import java.util.*;
@@ -11,25 +10,89 @@ public class Day6 {
 //    static final Path INPUT_PATH = Path.of("./data/day6_5by5.txt");
     static final Path INPUT_PATH = Path.of("./data/day6.txt");
 
+    // day6_small data: 7 ends at 12,22
+    // static final int targetNode = 7;
+    // static final Vec2[] newCoords = {
+    //     new Vec2(11, 20),
+    //     new Vec2(10, 22),
+    //     new Vec2(12, 20),
+    // };
+
+    // full data: where does 2026 end?
+     static final int targetNode = 2026;
+     static final Vec2[] newCoords = {
+         new Vec2(47, 30),
+         new Vec2(29, 59),
+         new Vec2(56, 35),
+     };
+
     public static void main(String[] args) {
         List<String> lines = Util.readLines(INPUT_PATH);
         MultiMap map = readMap(lines);
-        System.out.println(map);
 
+        System.out.println("--- Part1 ---");
         List<Integer> corners = findCorners(map);
-        List<Integer> edges = findEdges(map);
+        List<Integer> edgePoints = findEdges(map);
         System.out.println("corners: " + corners);
-        System.out.println("edges: " + edges);
+        System.out.println("edgePoints: " + edgePoints);
 
-        List<List<Integer>> edgesWalked = findEdgeLines(map, corners, edges);
-        System.out.println(edgesWalked);
+        List<List<Integer>> edges = findEdgeLines(map, corners, edgePoints);
+        System.out.println(edges);
 
-        List<Integer> midPoints = getEdgeMidpoints(edgesWalked);
+        List<Integer> midPoints = getEdgeMidpoints(edges);
         System.out.println("Midpoints: " + midPoints);
 
-        int gridSize = edgesWalked.getFirst().size();
+        int gridSize = edges.getFirst().size();
         int result = getGridMidpoint(map, midPoints, gridSize);
         System.out.println("Result: " + result);
+
+        System.out.println("--- Part2 ---");
+        Grid grid = new Grid(map, gridSize, edges.getFirst());
+        Transform t = findTransform(grid, newCoords);
+        if (t == null) {
+            throw new IllegalStateException("Transform is null");
+        }
+        System.out.println(t);
+
+        // Vector from origin (node1) to the node
+        Vec2 targetVector = grid.getCoordinates(targetNode).subtract(grid.getCoordinates(1));
+        // newPos = newNode1 + transform(oldPos - oldNode1)
+        Vec2 newVector = applyTransform(t, targetVector);
+        Vec2 newPos = newCoords[0].add(newVector);
+        System.out.println(newPos);
+    }
+
+    private static Vec2 applyTransform(Transform t, Vec2 vector) {
+        Vec2 result = vector;
+        if (t.isFlipped()) {
+            result = result.flipX();
+        }
+        for (int i = 0; i < t.rotateCount(); i++) {
+            result = result.rotate90();
+        }
+        return result;
+    }
+
+    private static Transform findTransform(Grid grid, Vec2[] newCoordinates) {
+        Vec2 new_two_to_one = newCoordinates[1].subtract(newCoordinates[0]);
+        Vec2 new_three_to_one = newCoordinates[2].subtract(newCoordinates[0]);
+
+        Vec2 two_to_one = grid.getCoordinates(2).subtract(grid.getCoordinates(1));
+        Vec2 three_to_one = grid.getCoordinates(3).subtract(grid.getCoordinates(1));
+
+        for (boolean isFlipped : List.of(true, false)) {
+            for (int rotationCount = 0; rotationCount < 4; rotationCount++) {
+                Transform candidate = new Transform(isFlipped, rotationCount);
+                if (
+                    applyTransform(candidate, two_to_one).equals(new_two_to_one) &&
+                    applyTransform(candidate, three_to_one).equals(new_three_to_one)
+                ) {
+                    // match found
+                    return candidate;
+                }
+            }
+        }
+        return null;
     }
 
     public static boolean isInListOfLists(List<List<Integer>> multiList, int item) {

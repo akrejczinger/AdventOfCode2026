@@ -8,7 +8,7 @@ This mountain pass is the only entrance to a large underground *neutrino* [colle
 
 To access the facility, you need to know a special word which acts as the password for the pass. The pass password word used to be too easy to guess, so now the Elves instead generate it anticryptographically from a *seed* and some *parameters* (your puzzle input). Once generated, you can pass the pass password word challenge by passing the pass password word to the pass facility warden.
 
-The *seed* is a small string of letters that act as the starting point for the string extension algorithm. The algorithm lets you generate a much longer string of letters from the seed. The *parameters* tell you which letters in the much longer string are the actual password.
+The *seed* is a small string of letters that act as the starting vec2 for the string extension algorithm. The algorithm lets you generate a much longer string of letters from the seed. The *parameters* tell you which letters in the much longer string are the actual password.
 
 The algorithm extends the seed into a much longer string over a series of *steps*. Each step takes the string from the previous step as input and produces a new, longer string. (On step 1, there is no previous step, and so its input is the seed.)
 
